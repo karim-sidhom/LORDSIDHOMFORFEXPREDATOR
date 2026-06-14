@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FOREX PREDATOR</title>
+<meta name="theme-color" content="#060d3a">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@400;500;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --royal:#0d1a6e; --royal-deep:#020b2e; --blue-mid:#061450;
+  --gold:#c8860a; --gold-bright:#ffd700; --gold-shine:#ffe566; --gold-deep:#b8730a;
+  --gold-dim:rgba(255,215,0,0.18); --gold-glow:rgba(255,215,0,0.55);
+  --text:#fff8e1; --text-dim:#d4b86a; --red:#e8445a; --green:#27ae60; --grey:#7f8aa3;
+  --card:rgba(2,9,40,0.88);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Tajawal',sans-serif;background:var(--royal-deep);color:var(--text);min-height:100vh;
+  display:flex;justify-content:center;padding:24px 12px 90px;overflow-x:hidden;position:relative}
+.bg-overlay{position:fixed;inset:0;z-index:0;background:radial-gradient(120% 70% at 50% -8%,#0d1a6e88 0%,#061450aa 45%,#020b2ef8 100%)}
+.bg-orn{position:fixed;border:1px solid var(--gold-dim);border-radius:50%;pointer-events:none;z-index:0;opacity:.5}
+.bg-orn.tl{top:-60px;left:-60px;width:240px;height:240px;animation:spin 55s linear infinite}
+.bg-orn.br{bottom:-70px;right:-70px;width:320px;height:320px;animation:spin 40s linear infinite reverse}
+@keyframes spin{to{transform:rotate(360deg)}}
+.app{width:100%;max-width:600px;position:relative;z-index:2}
+
+.header{text-align:center;margin-bottom:14px}
+.crown-ring{width:80px;height:80px;margin:0 auto 8px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(circle,rgba(13,26,110,.9),rgba(2,9,40,.9));border:1.5px solid var(--gold-dim);position:relative;box-shadow:0 0 26px rgba(255,215,0,.25)}
+.crown-ring::before{content:"";position:absolute;inset:-7px;border:1px dashed rgba(255,215,0,.25);border-radius:50%;animation:spin 30s linear infinite reverse}
+.title{font-family:'Amiri',serif;font-size:34px;font-weight:700;color:var(--gold-bright);text-shadow:0 0 18px rgba(255,215,0,.6);letter-spacing:3px}
+.sub{font-size:12px;color:var(--text-dim);margin-top:2px;letter-spacing:2px}
+.pair{display:inline-block;margin-top:8px;padding:4px 14px;border:1px solid var(--gold-dim);border-radius:20px;color:var(--gold-shine);font-family:'DM Mono',monospace;font-size:14px}
+.rules{margin:14px 0;padding:11px 14px;border-radius:12px;background:rgba(255,215,0,.05);border:1px solid var(--gold-dim);
+  font-size:12px;color:var(--text-dim);text-align:center;line-height:1.6}
+
+/* VERDICT (sticky en haut) */
+.verdict{position:sticky;top:8px;z-index:5;margin-bottom:16px;border-radius:16px;padding:14px;text-align:center;
+  background:linear-gradient(160deg,rgba(13,26,110,.95),rgba(2,9,40,.97));border:2px solid var(--gold-dim);backdrop-filter:blur(8px);
+  box-shadow:0 8px 26px rgba(0,0,0,.5)}
+.v-tot{font-family:'DM Mono',monospace;font-size:13px;color:var(--text-dim)}
+.v-sig{font-size:26px;font-weight:800;margin:4px 0;letter-spacing:1px}
+.v-bar{height:10px;border-radius:6px;background:rgba(255,255,255,.07);overflow:hidden;margin-top:8px;position:relative}
+.v-bar .mid{position:absolute;left:50%;top:0;bottom:0;width:1px;background:var(--gold-dim)}
+.v-fill{position:absolute;top:0;bottom:0;left:50%;transition:all .25s}
+
+.block{background:var(--card);border:1px solid var(--gold-dim);border-radius:16px;padding:14px;margin-bottom:14px}
+.b-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid var(--gold-dim)}
+.b-name{font-weight:800;color:var(--gold-bright);font-size:15px}
+.b-tot{font-family:'DM Mono',monospace;font-size:14px;font-weight:700}
+.ind{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 0}
+.ind+.ind{border-top:1px solid rgba(255,215,0,.06)}
+.ind-name{font-size:14px;flex:1}
+.ind-note{display:block;font-size:10px;color:var(--text-dim);opacity:.8;margin-top:1px}
+.seg{display:flex;gap:3px;flex-shrink:0}
+.seg button{width:30px;height:30px;border-radius:8px;border:1px solid var(--gold-dim);background:rgba(2,9,40,.7);
+  color:var(--text-dim);font-family:'DM Mono',monospace;font-size:12px;cursor:pointer;transition:all .12s;font-weight:700}
+.seg button:hover{border-color:var(--gold-bright)}
+.seg button.on-pos{background:var(--green);color:#02160a;border-color:var(--green)}
+.seg button.on-neg{background:var(--red);color:#1a0207;border-color:var(--red)}
+.seg button.on-zero{background:var(--gold-shine);color:#02091a;border-color:var(--gold-bright)}
+
+.actions{display:flex;gap:8px;margin-top:4px}
+.act{flex:1;padding:13px;border-radius:12px;border:1px solid var(--gold-dim);cursor:pointer;font-family:'Tajawal',sans-serif;
+  font-weight:800;font-size:14px;background:rgba(255,215,0,.06);color:var(--gold-bright);transition:all .2s}
+.act:hover{background:rgba(255,215,0,.16)}
+.footer{text-align:center;margin-top:22px;font-size:11px;color:var(--text-dim);opacity:.6;letter-spacing:.2em}
+.live{background:var(--card);border:1px solid var(--gold-dim);border-radius:16px;padding:14px;margin-bottom:14px;text-align:center}
+.live-top{display:flex;align-items:center;justify-content:center;gap:8px;font-size:11px;color:var(--text-dim)}
+.live-dot{width:9px;height:9px;border-radius:50%;background:var(--grey);box-shadow:0 0 8px currentColor}
+.live-time{margin-left:auto;font-family:'DM Mono',monospace}
+.live-price{font-family:'DM Mono',monospace;font-size:38px;font-weight:700;color:var(--gold-bright);margin:6px 0 2px;letter-spacing:1px}
+.live-chg{font-family:'DM Mono',monospace;font-size:14px;color:var(--text-dim)}
+.spark{width:100%;height:48px;margin-top:8px;display:block}
+.live-set{margin-top:10px;text-align:left}
+.live-set summary{cursor:pointer;font-size:12px;color:var(--gold-bright);font-weight:700}
+.set-row{display:flex;gap:8px;margin-top:8px}
+.fld{flex:1;padding:11px 12px;border-radius:10px;border:1px solid var(--gold-dim);background:rgba(2,9,40,.7);color:var(--text);font-family:'Tajawal',sans-serif;font-size:14px;outline:none}
+.fld:focus{border-color:var(--gold-bright)}
+.set-hint{font-size:11px;color:var(--text-dim);margin-top:6px;opacity:.85;line-height:1.5}
+.set-hint a{color:var(--gold-bright)}
+.autobar{display:flex;gap:8px;align-items:center;margin-bottom:14px;flex-wrap:wrap}
+.chk{flex:1;min-width:160px;font-size:13px;color:var(--text-dim);display:flex;gap:6px;align-items:center;cursor:pointer}
+.chk input{width:16px;height:16px;accent-color:var(--gold-bright)}
+.autonote{font-size:11px;color:var(--text-dim);opacity:.8;margin:-8px 0 14px;text-align:center}
+</style>
+</head>
+<body>
+<div class="bg-overlay"></div>
+<div class="bg-orn tl"></div>
+<div class="bg-orn br"></div>
+
+<div class="app">
+  <div class="header">
+    <div class="crown-ring"><div style="font-size:40px;line-height:1;filter:drop-shadow(0 0 14px var(--gold-bright))">🦅</div></div>
+    <div class="title">FOREX PREDATOR</div>
+    <div class="sub">LORD SIDHOM I</div>
+    <div class="pair">EUR / USD</div>
+  </div>
+
+  <div class="live" id="live">
+    <div class="live-top">
+      <span class="live-dot" id="live-dot"></span>
+      <span class="live-status" id="live-status">Connexion...</span>
+      <span class="live-time" id="live-time"></span>
+    </div>
+    <div class="live-price" id="live-price">—</div>
+    <div class="live-chg" id="live-chg">EUR/USD en direct</div>
+    <canvas id="spark" class="spark" width="560" height="48"></canvas>
+    <details class="live-set">
+      <summary>⚙ Connexion temps réel (clé gratuite)</summary>
+      <div class="set-row">
+        <input class="fld" id="td-key" placeholder="Clé API Twelve Data (gratuite)">
+        <button class="act" style="flex:0 0 auto" onclick="connect()">Connecter</button>
+      </div>
+      <div class="set-hint">Sans clé : taux du jour (gratuit). Avec une clé gratuite de <a href="https://twelvedata.com" target="_blank" rel="noopener">twelvedata.com</a> : prix quasi temps réel toutes les 10 s.</div>
+    </details>
+  </div>
+
+  <div class="rules">⚠ Il faut suivre les règles les plus strictes<br>pour arriver aux fins les plus sûres.</div>
+
+  <div class="verdict" id="verdict">
+    <div class="v-tot" id="v-tot">Grand total : 0 · 0 %</div>
+    <div class="v-sig" id="v-sig" style="color:var(--grey)">— EN ATTENTE —</div>
+    <div class="v-bar"><div class="mid"></div><div class="v-fill" id="v-fill" style="width:0"></div></div>
+  </div>
+
+  <div class="autobar">
+    <label class="chk"><input type="checkbox" id="auto-on" checked onchange="if(autoOn()&&MKT)applyAuto()"> Suivre le marché (auto)</label>
+    <select class="fld" id="tf-sel" style="max-width:92px;flex:0 0 auto" onchange="fetchCandles()">
+      <option value="15min">15 min</option><option value="1h" selected>1 h</option><option value="4h">4 h</option><option value="1day">1 jour</option>
+    </select>
+    <button class="act" style="flex:0 0 auto" onclick="resetAuto()">↻ Recalculer</button>
+  </div>
+  <div class="autonote">🔄 Calculés auto : SUPER HIGH/LOW · Semafor · Bollinger · MM7 · MM20 · Alligator · Centre de gravité · RSI · MBFX Timer/Timing · Radar & Zémafor (5m/15m/30m/1H) · MM7-MM10 · CCI</div>
+
+  <div id="blocks"></div>
+
+  <div class="actions">
+    <button class="act" onclick="resetAll()">↺ Réinitialiser</button>
+  </div>
+
+  <div class="footer">FOREX PREDATOR · grille de décision</div>
+</div>
+
+<script>
+// Structure d'origine de ta grille (4 blocs)
+const BLOCKS=[
+ {name:"TOTAL 1", inds:[
+   {n:"SUPER HIGH", note:"⚠ Attention aux portes dures"},
+   {n:"SUPER LOW"},
+   {n:"SEMAFOR"},
+ ]},
+ {name:"TOTAL 2", inds:[
+   {n:"Bollinger"},
+   {n:"MM7"},
+   {n:"MM20"},
+   {n:"Alligator"},
+   {n:"G-ALLIGATOR"},
+ ]},
+ {name:"TOTAL 3", inds:[
+   {n:"Centre de gravité"},
+   {n:"RSI-Belkhayate"},
+   {n:"MBFX TIMER"},
+   {n:"MBFX TIMING"},
+ ]},
+ {name:"TOTAL 4", inds:[
+   {n:"Radar 05 min"},
+   {n:"Zémafor 05 min", note:"H-1"},
+   {n:"Radar 15 min"},
+   {n:"Zémafor 15 min"},
+   {n:"Radar 30 min"},
+   {n:"Zémafor 30 min"},
+   {n:"Radar 1H"},
+   {n:"Zémafor 1H"},
+   {n:"MM7-MM10"},
+   {n:"CCI", note:"decrease"},
+ ]},
+];
+const SCALE=[-2,-1,0,1,2];
+
+const AUTO_SET=["SUPER HIGH","SUPER LOW","SEMAFOR","Bollinger","MM7","MM20","Alligator","Centre de gravité","RSI-Belkhayate","MBFX TIMER","MBFX TIMING","Radar 05 min","Zémafor 05 min","Radar 15 min","Zémafor 15 min","Radar 30 min","Zémafor 30 min","Radar 1H","Zémafor 1H","MM7-MM10","CCI"];
+let TOTAL_INDS=0; let MKT=null;
+BLOCKS.forEach(b=>{b.inds.forEach(i=>{ i.val=0; i.auto=AUTO_SET.includes(i.n); i.manual=false; if(i.auto&&!i.note) i.note='🔄 auto (en attente)'; TOTAL_INDS++; });});
+
+function render(){
+  const root=document.getElementById('blocks');
+  root.innerHTML='';
+  BLOCKS.forEach((b,bi)=>{
+    const div=document.createElement('div');
+    div.className='block';
+    let h=`<div class="b-head"><span class="b-name">${b.name}</span><span class="b-tot" id="bt-${bi}">0</span></div>`;
+    b.inds.forEach((ind,ii)=>{
+      h+=`<div class="ind"><div class="ind-name">${ind.n}${ind.note?`<span class="ind-note">${ind.note}</span>`:''}</div><div class="seg" id="seg-${bi}-${ii}">`;
+      SCALE.forEach(v=>{ h+=`<button data-v="${v}" onclick="setVal(${bi},${ii},${v})">${v>0?'+'+v:v}</button>`; });
+      h+=`</div></div>`;
+    });
+    div.innerHTML=h;
+    root.appendChild(div);
+  });
+  refresh();
+}
+
+function setVal(bi,ii,v){
+  const ind=BLOCKS[bi].inds[ii]; ind.val=v;
+  if(ind.auto){ ind.manual=true; ind.note='✋ corrigé manuellement'; }
+  render();
+}
+
+function refresh(){
+  let grand=0;
+  BLOCKS.forEach((b,bi)=>{
+    let sub=0;
+    b.inds.forEach((ind,ii)=>{
+      sub+=ind.val;
+      const seg=document.getElementById(`seg-${bi}-${ii}`);
+      seg.querySelectorAll('button').forEach(btn=>{
+        const v=parseInt(btn.dataset.v);
+        btn.classList.remove('on-pos','on-neg','on-zero');
+        if(v===ind.val){ btn.classList.add(v>0?'on-pos':v<0?'on-neg':'on-zero'); }
+      });
+    });
+    grand+=sub;
+    const bt=document.getElementById(`bt-${bi}`);
+    bt.textContent=(sub>0?'+':'')+sub;
+    bt.style.color=sub>0?'var(--green)':sub<0?'var(--red)':'var(--text-dim)';
+  });
+
+  const max=TOTAL_INDS*2;
+  const pct=Math.round(grand/max*100);
+  document.getElementById('v-tot').textContent=`Grand total : ${grand>0?'+':''}${grand} · ${pct>0?'+':''}${pct} %`;
+
+  let txt,col;
+  const a=Math.abs(pct);
+  if(grand===0){ txt='— HALT / NEUTRE —'; col='var(--grey)'; }
+  else if(grand>0){ col='var(--green)'; txt = a>=50 ? '▲▲ DOUBLE SHOOT — ACHAT FORT' : '▲ HAUSSIER (increase)'; }
+  else { col='var(--red)'; txt = a>=50 ? '▼▼ DOUBLE SHOOT — VENTE FORTE' : '▼ BAISSIER (decrease)'; }
+  const sig=document.getElementById('v-sig');
+  sig.textContent=txt; sig.style.color=col;
+
+  const fill=document.getElementById('v-fill');
+  const w=Math.min(a,100)/2; // moitié de la barre max
+  fill.style.width=w+'%';
+  fill.style.background=col;
+  fill.style.left = grand>=0 ? '50%' : (50-w)+'%';
+}
+
+function resetAll(){
+  BLOCKS.forEach(b=>b.inds.forEach(i=>i.val=0));
+  refresh();
+}
+
+render();
+
+/* ── CONNEXION FOREX EN DIRECT ── */
+let TD_KEY='', lastPrice=null, dayOpen=null, hist=[], pollTimer=null, candleTimer=null, modeDaily=false, PIVOTS=null, MTF={}, mtfTimer=null;
+function setLive(status,color){
+  document.getElementById('live-status').textContent=status;
+  const d=document.getElementById('live-dot'); d.style.color=color; d.style.background=color;
+}
+async function fetchPrice(){
+  try{
+    let price=null; modeDaily=false;
+    if(TD_KEY){
+      const r=await fetch(`https://api.twelvedata.com/price?symbol=EUR/USD&apikey=${encodeURIComponent(TD_KEY)}`);
+      const d=await r.json();
+      if(d && d.price){ price=parseFloat(d.price); }
+      else { setLive('Clé invalide / quota','#e8445a'); }
+    }
+    if(price===null){
+      const r=await fetch('https://api.frankfurter.app/latest?from=EUR&to=USD');
+      const d=await r.json();
+      if(d && d.rates && d.rates.USD){ price=d.rates.USD; modeDaily=true; }
+    }
+    if(price){ updatePrice(price); }
+    else if(!TD_KEY){ setLive('Hors ligne','#e8445a'); }
+  }catch(e){ setLive('Hors ligne','#e8445a'); }
+}
+function updatePrice(p){
+  lastPrice=p; if(dayOpen===null) dayOpen=p;
+  hist.push(p); if(hist.length>80) hist.shift();
+  document.getElementById('live-price').textContent=p.toFixed(5);
+  const diff=p-dayOpen, pips=Math.round(diff*10000), pct=diff/dayOpen*100;
+  const up=diff>=0, col=up?'#27ae60':'#e8445a';
+  const chg=document.getElementById('live-chg');
+  chg.style.color=col;
+  chg.textContent=`EUR/USD ${up?'▲':'▼'} ${pips>=0?'+':''}${pips} pips (${pct>=0?'+':''}${pct.toFixed(3)}%)`;
+  document.getElementById('live-price').style.color = up?'#9fe7b8':'#ff9aa8';
+  document.getElementById('live-time').textContent=new Date().toLocaleTimeString();
+  setLive(modeDaily?'Taux du jour (gratuit)':'Connecté · temps réel', modeDaily?'#ffd700':'#27ae60');
+  drawSpark();
+  if(autoOn() && MKT) applyAuto();
+}
+function drawSpark(){
+  const c=document.getElementById('spark'); if(!c) return;
+  c.width=c.clientWidth||560; const ctx=c.getContext('2d'); const W=c.width,H=c.height;
+  ctx.clearRect(0,0,W,H);
+  if(hist.length<2) return;
+  const min=Math.min(...hist), max=Math.max(...hist), rng=(max-min)||1e-9;
+  ctx.beginPath();
+  hist.forEach((v,i)=>{ const x=i/(hist.length-1)*W, y=H-((v-min)/rng)*(H-6)-3; i?ctx.lineTo(x,y):ctx.moveTo(x,y); });
+  const up=hist[hist.length-1]>=hist[0];
+  ctx.strokeStyle=up?'#27ae60':'#e8445a'; ctx.lineWidth=2; ctx.stroke();
+}
+function connect(){
+  TD_KEY=document.getElementById('td-key').value.trim();
+  try{ localStorage.setItem('td_key',TD_KEY); }catch(e){}
+  dayOpen=null; hist=[];
+  if(pollTimer) clearInterval(pollTimer);
+  if(candleTimer) clearInterval(candleTimer);
+  if(mtfTimer) clearInterval(mtfTimer);
+  setLive('Connexion...','#d4b86a');
+  fetchPrice(); fetchCandles(); fetchPivots(); fetchMTF();
+  pollTimer=setInterval(fetchPrice, TD_KEY?10000:60000);
+  candleTimer=setInterval(fetchCandles, TD_KEY?60000:600000);
+  mtfTimer=setInterval(fetchMTF, 300000);
+}
+
+/* ── CALCUL AUTO DES INDICATEURS ── */
+function autoOn(){ const c=document.getElementById('auto-on'); return c?c.checked:true; }
+function _sma(a,p){ if(a.length<p)return null; let s=0; for(let i=a.length-p;i<a.length;i++)s+=a[i]; return s/p; }
+function _std(a,p){ const m=_sma(a,p); if(m==null)return null; let s=0; for(let i=a.length-p;i<a.length;i++)s+=(a[i]-m)**2; return Math.sqrt(s/p); }
+function _rsi(a,p){ if(a.length<p+1)return null; let g=0,l=0; for(let i=a.length-p;i<a.length;i++){const d=a[i]-a[i-1]; if(d>=0)g+=d; else l-=d;} const ag=g/p,al=l/p; if(al===0)return 100; return 100-100/(1+ag/al); }
+function _cci(h,l,c,p){ const tp=[]; for(let i=0;i<c.length;i++)tp.push((h[i]+l[i]+c[i])/3); const m=_sma(tp,p); if(m==null)return null; let md=0; for(let i=tp.length-p;i<tp.length;i++)md+=Math.abs(tp[i]-m); md/=p; if(md===0)return 0; return (tp[tp.length-1]-m)/(0.015*md); }
+function maSig(c,p){ const m=_sma(c,p); if(m==null)return{v:0,note:'🔄 auto · n/d'}; const x=c[c.length-1], dp=(x-m)/m*100; let v=x>m?(dp>0.25?2:1):(dp<-0.25?-2:-1); if(Math.abs(dp)<0.02)v=0; return {v,note:`🔄 auto · prix ${x>m?'>':'<'} MM${p}`}; }
+function crossSig(c,a,b){ const x=_sma(c,a),y=_sma(c,b); if(x==null||y==null)return{v:0,note:'🔄 auto · n/d'}; return {v:x>y?1:x<y?-1:0,note:`🔄 auto · MM${a}${x>y?'>':'<'}MM${b}`}; }
+function bollSig(c){ const m=_sma(c,20),sd=_std(c,20); if(m==null)return{v:0,note:'🔄 auto · n/d'}; const x=c[c.length-1],up=m+2*sd,lo=m-2*sd; let v; if(x<lo)v=2; else if(x<m)v=1; else if(x>up)v=-2; else if(x>m)v=-1; else v=0; const pb=(x-lo)/(up-lo)*100; return {v,note:`🔄 auto · Bollinger %b ${isFinite(pb)?pb.toFixed(0):'-'}%`}; }
+function rsiSig(c){ const r=_rsi(c,14); if(r==null)return{v:0,note:'🔄 auto · n/d'}; let v; if(r<30)v=2; else if(r<45)v=1; else if(r<=55)v=0; else if(r<=70)v=-1; else v=-2; return {v,note:`🔄 auto · RSI ${r.toFixed(1)}`}; }
+function cciSig(h,l,c){ const x=_cci(h,l,c,20); if(x==null)return{v:0,note:'🔄 auto · n/d'}; let v; if(x<-100)v=2; else if(x<-50)v=1; else if(x<=50)v=0; else if(x<=100)v=-1; else v=-2; return {v,note:`🔄 auto · CCI ${x.toFixed(0)}`}; }
+function superHighSig(){ if(!PIVOTS||lastPrice==null) return {v:0,note:'🔄 auto · R2 (ajoute une clé)'}; const {R2,R3}=PIVOTS; let v=0; if(lastPrice>R3)v=-2; else if(lastPrice>R2)v=-1; return {v,note:`🔄 auto · R2=${R2.toFixed(5)}${lastPrice>R3?' · au-delà R3 ✕✕':lastPrice>R2?' · dépassée ✕':''}`}; }
+function superLowSig(){ if(!PIVOTS||lastPrice==null) return {v:0,note:'🔄 auto · S2 (ajoute une clé)'}; const {S2,S3}=PIVOTS; let v=0; if(lastPrice<S3)v=2; else if(lastPrice<S2)v=1; return {v,note:`🔄 auto · S2=${S2.toFixed(5)}${lastPrice<S3?' · sous S3 ✓✓':lastPrice<S2?' · cassée ✓':''}`}; }
+async function fetchPivots(){
+  if(!TD_KEY){ PIVOTS=null; if(autoOn())applyAuto(); return; }
+  try{
+    const r=await fetch(`https://api.twelvedata.com/time_series?symbol=EUR/USD&interval=1day&outputsize=3&apikey=${encodeURIComponent(TD_KEY)}`);
+    const d=await r.json();
+    if(!d || !d.values || d.values.length<2) return;
+    const prev=d.values[1]; // veille (la plus récente clôturée)
+    const H=+prev.high, L=+prev.low, C=+prev.close, P=(H+L+C)/3;
+    PIVOTS={ P, R2:P+(H-L), S2:P-(H-L), R3:H+2*(P-L), S3:L-2*(H-P) };
+    if(autoOn()) applyAuto();
+  }catch(e){}
+}
+function _smma(a,p){ if(a.length<p)return null; const o=new Array(a.length).fill(null); let s=0; for(let i=0;i<p;i++)s+=a[i]; o[p-1]=s/p; for(let i=p;i<a.length;i++)o[i]=(o[i-1]*(p-1)+a[i])/p; return o; }
+function alligatorSig(h,l,c){
+  const m=h.map((x,i)=>(h[i]+l[i])/2);
+  const jaw=_smma(m,13),teeth=_smma(m,8),lips=_smma(m,5);
+  if(!jaw||!teeth||!lips)return{v:0,note:'🔄 auto · n/d'};
+  const n=m.length, J=jaw[n-1-8],T=teeth[n-1-5],L=lips[n-1-3], px=c[c.length-1];
+  if(J==null||T==null||L==null)return{v:0,note:'🔄 auto · Alligator n/d'};
+  let v=0,etat='endormi 😴';
+  if(L>T&&T>J){ v=px>L?2:1; etat='haussier ▲'; }
+  else if(L<T&&T<J){ v=px<L?-2:-1; etat='baissier ▼'; }
+  return {v,note:`🔄 auto · Alligator ${etat}`};
+}
+function _stoch(h,l,c,p){ if(c.length<p)return null; let hh=-Infinity,ll=Infinity; for(let i=c.length-p;i<c.length;i++){ if(h[i]>hh)hh=h[i]; if(l[i]<ll)ll=l[i]; } if(hh===ll)return 50; return (c[c.length-1]-ll)/(hh-ll)*100; }
+function mbfxSig(h,l,c){ const k=_stoch(h,l,c,14); if(k==null)return{v:0,note:'🔄 auto · n/d'}; let v; if(k<20)v=2; else if(k<40)v=1; else if(k<=60)v=0; else if(k<=80)v=-1; else v=-2; return {v,note:`🔄 auto · MBFX ~${k.toFixed(0)}`}; }
+function _stochSeries(h,l,c,p){ const o=[]; for(let i=0;i<c.length;i++){ if(i<p-1){o.push(null);continue;} let hh=-Infinity,ll=Infinity; for(let j=i-p+1;j<=i;j++){ if(h[j]>hh)hh=h[j]; if(l[j]<ll)ll=l[j]; } o.push(hh===ll?50:(c[i]-ll)/(hh-ll)*100); } return o; }
+function mbfxTimingSig(h,l,c){ const k=_stochSeries(h,l,c,14).filter(x=>x!=null); if(k.length<3)return{v:0,note:'🔄 auto · n/d'}; const d=(k[k.length-1]+k[k.length-2]+k[k.length-3])/3; let v; if(d<20)v=2; else if(d<40)v=1; else if(d<=60)v=0; else if(d<=80)v=-1; else v=-2; return {v,note:`🔄 auto · MBFX Timing ~${d.toFixed(0)}`}; }
+function semaforSig(h,l,c){ const N=9; if(c.length<N)return{v:0,note:'🔄 auto · n/d'}; const lastH=h[h.length-1],lastL=l[l.length-1]; const prevH=h.slice(-N,-1),prevL=l.slice(-N,-1); const isBot=lastL<=Math.min(...prevL), isTop=lastH>=Math.max(...prevH); let v=0,t='pas de signal'; if(isBot){v=2;t='creux ✓ (achat)';} else if(isTop){v=-2;t='sommet ✕ (vente)';} return {v,note:`🔄 auto · Semafor ${t}`}; }
+function _ema(a,p){ if(a.length<p)return null; const k=2/(p+1); let e=0; for(let i=0;i<p;i++)e+=a[i]; e/=p; for(let i=p;i<a.length;i++)e=a[i]*k+e*(1-k); return e; }
+function radarVal(c){ const m=_sma(c,20); if(m==null)return 0; const x=c[c.length-1]; return x>m?1:x<m?-1:0; }
+function zemaforVal(c){ const ef=_ema(c,12),es=_ema(c,26); if(ef==null||es==null)return 0; return ef>es?1:ef<es?-1:0; }
+const TF_LIST=[['5min','05 min'],['15min','15 min'],['30min','30 min'],['1h','1H']];
+const MTF_MAP={ "Radar 05 min":['5min','radar'],"Zémafor 05 min":['5min','zemafor'],"Radar 15 min":['15min','radar'],"Zémafor 15 min":['15min','zemafor'],"Radar 30 min":['30min','radar'],"Zémafor 30 min":['30min','zemafor'],"Radar 1H":['1h','radar'],"Zémafor 1H":['1h','zemafor'] };
+async function fetchMTF(){
+  if(!TD_KEY){ MTF={}; return; }
+  for(const [tf] of TF_LIST){
+    try{
+      const r=await fetch(`https://api.twelvedata.com/time_series?symbol=EUR/USD&interval=${tf}&outputsize=60&apikey=${encodeURIComponent(TD_KEY)}`);
+      const d=await r.json();
+      if(d && d.values){ const cl=d.values.slice().reverse().map(v=>+v.close); MTF[tf]={radar:radarVal(cl), zemafor:zemaforVal(cl)}; }
+    }catch(e){}
+    await new Promise(res=>setTimeout(res,1300));
+  }
+  if(autoOn()) applyAuto();
+}
+function cgSig(c){ const m=_sma(c,20), sd=_std(c,20); if(m==null||sd==null||sd===0)return{v:0,note:'🔄 auto · n/d'}; const z=(c[c.length-1]-m)/sd; let v; if(z<=-2)v=2; else if(z<=-1)v=1; else if(z<1)v=0; else if(z<2)v=-1; else v=-2; return {v,note:`🔄 auto · CG ${z>=0?'+':''}${z.toFixed(2)}σ (ligne du milieu)`}; }
+function applyAuto(){
+  if(!MKT)return;
+  const {highs:h,lows:l,closes:c}=MKT;
+  const sig={ "SUPER HIGH":superHighSig(), "SUPER LOW":superLowSig(), "SEMAFOR":semaforSig(h,l,c), "Bollinger":bollSig(c), "MM7":maSig(c,7), "MM20":maSig(c,20), "Alligator":alligatorSig(h,l,c), "Centre de gravité":cgSig(c), "RSI-Belkhayate":rsiSig(c), "MBFX TIMER":mbfxSig(h,l,c), "MBFX TIMING":mbfxTimingSig(h,l,c), "MM7-MM10":crossSig(c,7,10), "CCI":cciSig(h,l,c) };
+  Object.keys(MTF_MAP).forEach(name=>{ const tf=MTF_MAP[name][0], ty=MTF_MAP[name][1]; if(MTF[tf]){ const val=MTF[tf][ty]; sig[name]={v:val,note:`🔄 auto · ${ty==='radar'?'Radar':'Zémafor'} ${tf} ${val>0?'▲':val<0?'▼':'—'}`}; } });
+  BLOCKS.forEach(b=>b.inds.forEach(ind=>{ if(ind.auto && !ind.manual && sig[ind.n]){ ind.val=sig[ind.n].v; ind.note=sig[ind.n].note; } }));
+  render();
+}
+function resetAuto(){ BLOCKS.forEach(b=>b.inds.forEach(ind=>{ if(ind.auto)ind.manual=false; })); fetchPivots(); if(MKT) applyAuto(); else fetchCandles(); }
+async function fetchCandles(){
+  try{
+    let highs=[],lows=[],closes=[];
+    if(TD_KEY){
+      const tf=document.getElementById('tf-sel').value;
+      const r=await fetch(`https://api.twelvedata.com/time_series?symbol=EUR/USD&interval=${tf}&outputsize=120&apikey=${encodeURIComponent(TD_KEY)}`);
+      const d=await r.json();
+      if(!d || !d.values) return;
+      d.values.slice().reverse().forEach(v=>{ highs.push(+v.high); lows.push(+v.low); closes.push(+v.close); });
+    } else {
+      const end=new Date(), start=new Date(end.getTime()-220*864e5);
+      const fmt=x=>x.toISOString().slice(0,10);
+      const r=await fetch(`https://api.frankfurter.app/${fmt(start)}..${fmt(end)}?from=EUR&to=USD`);
+      const d=await r.json();
+      if(!d || !d.rates) return;
+      Object.keys(d.rates).sort().forEach(k=>{ const c=d.rates[k].USD; closes.push(c); highs.push(c); lows.push(c); });
+    }
+    if(closes.length<25) return;
+    MKT={highs,lows,closes};
+    if(autoOn()) applyAuto();
+  }catch(e){}
+}
+try{ const k=localStorage.getItem('td_key'); if(k){ TD_KEY=k; document.getElementById('td-key').value=k; } }catch(e){}
+connect();
+</script>
+</body>
+</html>
